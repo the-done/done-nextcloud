@@ -18,6 +18,7 @@ const DATE_FIELDS = ["date"];
 export const timeTrackingFormMixin = {
   data: () => ({
     projectOptions: [],
+    isSubmitting: false,
     formValues: {
       date: new Date(), // Report date *
       project_id: null, // Project *

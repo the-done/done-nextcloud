@@ -16,6 +16,7 @@ SPDX-License-Identifier: MIT */
     <TimeTrackingEditForm
       v-model="formValues"
       :project-options="projectOptions"
+      :is-submitting="isSubmitting"
       @onSubmit="handleSubmit"
       @onSubmitAndContinue="handleSubmitAndContinue"
     />
@@ -82,16 +83,22 @@ export default {
       this.formValues.comment = "";
     },
     async handleCreate({ payload, $v, onSuccess, onError }) {
+      if (this.isSubmitting) {
+        return;
+      }
+
+      this.isSubmitting = true;
+
       try {
         const response = await createUserTimeInfo(payload);
 
-        this.saveLastFormValues(payload); // timeTrackingFormMixin
+        await this.saveLastFormValues(payload); // timeTrackingFormMixin
         this.handleClearForm();
 
         $v.$reset();
 
         if (onSuccess) {
-          onSuccess(response);
+          await onSuccess(response);
         }
       } catch (e) {
         console.error(e);
@@ -101,10 +108,12 @@ export default {
         if (onError) {
           onError(e);
         }
+      } finally {
+        this.isSubmitting = false;
       }
     },
     handleSubmit({ payload, $v }) {
-      this.handleCreate({
+      return this.handleCreate({
         payload,
         $v,
         onSuccess: (response) => {
@@ -115,7 +124,7 @@ export default {
       });
     },
     handleSubmitAndContinue({ payload, $v }) {
-      this.handleCreate({
+      return this.handleCreate({
         payload,
         $v,
         onSuccess: (response) => {
