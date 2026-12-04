@@ -38,6 +38,12 @@ SPDX-License-Identifier: MIT */
             />
             <VSkeletonLoader v-else />
           </template>
+          <VTextField
+            v-else-if="item.type === 'text'"
+            :value="item.value"
+            :placeholder="item.placeholder"
+            @input="handleTextFilter(item, $event)"
+          />
         </div>
       </template>
     </div>
@@ -48,7 +54,7 @@ SPDX-License-Identifier: MIT */
 import { NcButton } from "@nextcloud/vue";
 import Close from "vue-material-design-icons/Close.vue";
 
-import { VDropdown, VSkeletonLoader } from "@/shared/components";
+import { VDropdown, VTextField, VSkeletonLoader } from "@/shared/components";
 
 export default {
   name: "TimeTrackingFilter",
@@ -56,6 +62,7 @@ export default {
     NcButton,
     Close,
     VDropdown,
+    VTextField,
     VSkeletonLoader,
   },
   emits: ["update:filter", "update:active"],
@@ -69,11 +76,21 @@ export default {
       default: false,
     },
   },
+  data: () => ({ textFilterTimer: null }),
+  beforeDestroy() {
+    clearTimeout(this.textFilterTimer);
+  },
   methods: {
+    handleTextFilter(item, value) {
+      item.value = value;
+      clearTimeout(this.textFilterTimer);
+      this.textFilterTimer = setTimeout(() => this.handleUpdateFilter(), 300);
+    },
     handleClose() {
       this.$emit("update:active");
     },
     handleUpdateFilter(value) {
+      clearTimeout(this.textFilterTimer);
       // Ignore the separator selection
       if (
         value &&

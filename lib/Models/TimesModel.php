@@ -181,6 +181,7 @@ class TimesModel extends BaseModel
         array $projects = [],
         bool $needYearGrouping = true,
         bool $needProjects = true,
+        string $task = '',
     ): array {
         $filter = [
             'date'    => ['BETWEEN', [$dateFrom, $dateTo]],
@@ -192,6 +193,16 @@ class TimesModel extends BaseModel
         }
 
         $list = $this->getListByFilter($filter, ['*'], ['date', 'ASC']);
+        $task = trim($task);
+
+        if ($task !== '') {
+            // Literal matching avoids treating task URLs containing % or _ as SQL wildcards.
+            $list = array_values(array_filter(
+                $list,
+                static fn (array $entry): bool => mb_stripos((string)($entry['task_link'] ?? ''), $task, 0, 'UTF-8') !== false
+                || mb_stripos((string)($entry['description'] ?? ''), $task, 0, 'UTF-8') !== false
+            ));
+        }
 
         $data = $needYearGrouping ? BaseService::makeHash($list, 'date', true) : $list;
 
