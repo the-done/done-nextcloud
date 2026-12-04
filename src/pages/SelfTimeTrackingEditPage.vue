@@ -28,6 +28,7 @@ SPDX-License-Identifier: MIT */
           v-model="formValues"
           :project-options="projectOptions"
           :is-edit="isEdit"
+          :is-submitting="isSubmitting"
           @onSubmit="handleSubmit"
           @onSubmitAndContinue="handleSubmitAndContinue"
         />
@@ -131,7 +132,7 @@ export default {
       const searchDate = format(this.formValues.date, "yyyy-MM-dd");
       const newItemSlug = response?.data?.slug;
 
-      this.$router.push({
+      return this.$router.push({
         name: "time-tracking-statistics",
         query: {
           searchDate,
@@ -163,15 +164,15 @@ export default {
       try {
         const response = await createUserTimeInfo(payload);
 
-        this.saveLastFormValues(payload); // timeTrackingFormMixin
+        await this.saveLastFormValues(payload); // timeTrackingFormMixin
 
         if (callback) {
-          callback(response);
+          await callback(response);
 
           return;
         }
 
-        this.redirectToStatistics(response);
+        await this.redirectToStatistics(response);
       } catch (e) {
         handleRestErrors(e);
       }
@@ -180,19 +181,28 @@ export default {
       try {
         await updateUserTimeInfo(this.slug, payload);
 
-        this.redirectToStatistics();
+        await this.redirectToStatistics();
       } catch (e) {
         handleRestErrors(e);
       }
     },
-    handleSubmit({ payload }, callback) {
-      if (this.isEdit === true) {
-        this.handleUpdate(payload);
-
+    async handleSubmit({ payload }, callback) {
+      if (this.isSubmitting) {
         return;
       }
 
-      this.handleCreate(payload, callback);
+      // Lock synchronously: rapid events can arrive before Vue updates the buttons.
+      this.isSubmitting = true;
+
+      try {
+        if (this.isEdit === true) {
+          await this.handleUpdate(payload);
+        } else {
+          await this.handleCreate(payload, callback);
+        }
+      } finally {
+        this.isSubmitting = false;
+      }
     },
     handleShowSuccess() {
       this.$notify({
@@ -202,7 +212,7 @@ export default {
       });
     },
     handleSubmitAndContinue({ payload, $v }) {
-      this.handleSubmit({ payload }, () => {
+      return this.handleSubmit({ payload }, async () => {
         this.formValues.task_link = "";
         this.formValues.description = "";
         this.formValues.comment = "";
@@ -210,7 +220,7 @@ export default {
         $v.$reset();
 
         this.handleShowSuccess();
-        this.handleFetchStatistics();
+        await this.handleFetchStatistics();
       });
     },
     async handleFetchData() {

@@ -385,6 +385,7 @@ OC.L10N.register(
     "Table column parameters": "Tabellenspalten-Parameter",
     "Table columns sorting": "Tabellenspalten-Sortierung",
     "Table settings": "Tabelleneinstellungen",
+    "Task": "Aufgabe",
     "Task link": "Aufgabenlink",
     Team: "Team",
     "Team created successfully": "Team erfolgreich erstellt",

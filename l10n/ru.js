@@ -431,6 +431,7 @@ OC.L10N.register(
     "Table column parameters": "Параметры колонок таблиц",
     "Table columns sorting": "Сортировка колонок таблиц",
     "Table settings": "Настройки таблицы",
+    "Task": "Задача",
     "Task link": "Ссылка на задачу",
     Team: "Команда",
     "Team created successfully": "Команда успешно создана",

@@ -60,7 +60,7 @@ class UserService extends EntitiesService
      *
      * @return array{data: array<mixed>, totals: array<string, int>, lastProjectId: string, firstReportDate: string}
      */
-    public function getUserStatistics(string $dateFrom, string $dateTo, string $userId, array $projects = []): array
+    public function getUserStatistics(string $dateFrom, string $dateTo, string $userId, array $projects = [], string $task = ''): array
     {
         $dateFrom = (new \DateTimeImmutable($dateFrom))->format('Y-m-d');
         $dateTo = (new \DateTimeImmutable($dateTo))->format('Y-m-d');
@@ -76,9 +76,10 @@ class UserService extends EntitiesService
             $userId,
             $projects,
             false,
-            false
+            false,
+            $task
         );
-        [$timeData, $projectsIds] = $timesModel->getTimeData($dateFrom, $dateTo, $userId, $projects);
+        [$timeData, $projectsIds] = $timesModel->getTimeData($dateFrom, $dateTo, $userId, $projects, true, true, $task);
         $lastProjectId = !empty($userId) ? $timesModel->getLastProjectId($userId) : '';
         $firstReportDate = !empty($userId) ? $timesModel->getFirstReportDate($userId) : '';
         $totals = $this->getTotalsForUserStatistics($totalData);

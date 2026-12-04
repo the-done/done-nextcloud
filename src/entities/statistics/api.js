@@ -9,6 +9,7 @@ export const fetchUserStatistics = async ({
   date_from,
   date_to,
   projects,
+  task,
   signal,
 }) => {
   const {
@@ -19,6 +20,7 @@ export const fetchUserStatistics = async ({
       date_from,
       date_to,
       projects,
+      task,
     },
     {
       signal,

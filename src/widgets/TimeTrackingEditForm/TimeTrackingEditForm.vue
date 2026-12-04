@@ -99,10 +99,14 @@ SPDX-License-Identifier: MIT */
         </div>
       </div>
       <div class="flex justify-end gap-4 p-4 mt-4 md:mt-0">
-        <NcButton v-if="isEdit === false" @click="handleSubmitAndContinue">
+        <NcButton
+          v-if="isEdit === false"
+          :disabled="isSubmitting"
+          @click="handleSubmitAndContinue"
+        >
           {{ contextTranslate("Done and add more...", context) }}
         </NcButton>
-        <NcButton type="primary" native-type="submit">
+        <NcButton type="primary" native-type="submit" :disabled="isSubmitting">
           {{ contextTranslate("Done", context) }}
         </NcButton>
       </div>
@@ -237,6 +241,10 @@ export default {
       default: () => [],
     },
     isEdit: {
+      type: Boolean,
+      default: false,
+    },
+    isSubmitting: {
       type: Boolean,
       default: false,
     },
@@ -415,6 +423,10 @@ export default {
       }, {});
     },
     async handleSubmit(isContinue = false) {
+      if (this.isSubmitting) {
+        return;
+      }
+
       this.$v.$touch();
 
       if (this.$v.$invalid === true) {
@@ -435,6 +447,10 @@ export default {
       this.emitSubmit(payload, isContinue);
     },
     emitSubmit(payload, isContinue) {
+      if (this.isSubmitting) {
+        return;
+      }
+
       if (isContinue === true) {
         this.$emit("onSubmitAndContinue", { payload, $v: this.$v });
 

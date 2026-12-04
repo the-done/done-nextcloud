@@ -389,6 +389,7 @@ OC.L10N.register(
     "Table column parameters": "Parámetros de columna de tabla",
     "Table columns sorting": "Ordenamiento de columnas de tabla",
     "Table settings": "Configuración de tabla",
+    "Task": "Tarea",
     "Task link": "Enlace de la tarea",
     Team: "Equipo",
     "Team created successfully": "Equipo creado exitosamente",

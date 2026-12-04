@@ -204,6 +204,12 @@ export default {
         fetchOptionsFunction: fetchUserProjectsForReport,
         placeholder: t("done", "Project"),
       },
+      {
+        key: "task",
+        type: "text",
+        value: "",
+        placeholder: t("done", "Task"),
+      },
     ]),
     highlightItemSlug: null,
 
